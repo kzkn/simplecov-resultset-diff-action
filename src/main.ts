@@ -65,10 +65,20 @@ export async function run(): Promise<void> {
 
     const message = calculateCoverageDiff(paths)
 
+    const token = core.getInput('token')
+
+    // Dry-run mode: if no token provided, just log the message and exit
+    if (!token || token.trim() === '') {
+      core.info('Running in dry-run mode (no token provided)')
+      core.info('Coverage diff result:')
+      core.info(message)
+      return
+    }
+
     /**
      * Publish a comment in the PR with the diff result.
      */
-    const octokit = github.getOctokit(core.getInput('token'))
+    const octokit = github.getOctokit(token)
 
     const pullRequestId = github.context.issue.number
     if (!pullRequestId) {
